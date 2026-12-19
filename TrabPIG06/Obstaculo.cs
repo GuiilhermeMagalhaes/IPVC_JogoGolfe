@@ -16,6 +16,9 @@ namespace TrabPIG06
         //espessura
         float esp;
 
+        // angulo inicial e angulo de deslocação
+        float angInicial, angDeslo;
+
     
 
     public Obstaculo(PointF pInicial, PointF pFinal, float esp)
@@ -25,11 +28,25 @@ namespace TrabPIG06
             this.esp = esp;
         }
 
+    public Obstaculo(PointF pInicial, PointF pFinal, float esp, float angInicial, float angDeslo)
+        {
+            this.pInicial = pInicial;
+            this.pFinal = pFinal;
+            this.esp = esp;
+            this.angInicial = angInicial;
+            this.angDeslo = angDeslo;
+        }
+
         public PointF getPInicial() { return pInicial; }
 
         public PointF getPFinal() { return pFinal; }
 
         public float getESP() { return esp; }
+
+        public float getAngInicial() { return angInicial; }
+
+        public float getAngDeslo() { return angDeslo; }
+
 
     }
 }

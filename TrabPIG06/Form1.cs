@@ -16,6 +16,7 @@ namespace TrabPIG06
         Bola bola = new Bola(20, 20, 15);
         Obstaculo obstaculo = new Obstaculo(new PointF(40,40), new PointF(40,80), 5);
 
+        Obstaculo obstaculoCurvo = new Obstaculo(new PointF(80, 80), new PointF(150, 150), 5, 60, 120);
 
         public Form1()
         {
@@ -39,7 +40,24 @@ namespace TrabPIG06
 
             Pen pen = new Pen(Color.Brown, obstaculo.getESP());
 
+            //obstaculo reto
             e.Graphics.DrawLine(pen, obstaculo.getPInicial(), obstaculo.getPFinal());
+
+            //obstaculo curvo
+            PointF cantoSuperiorEsquerdo = obstaculoCurvo.getPInicial();
+            PointF cantoInferiorDireito = obstaculoCurvo.getPFinal();
+
+            float largura = cantoInferiorDireito.X - cantoSuperiorEsquerdo.X;
+            float altura = cantoInferiorDireito.Y - cantoSuperiorEsquerdo.Y;
+
+            e.Graphics.DrawArc(
+                pen,
+                cantoSuperiorEsquerdo.X,
+                cantoSuperiorEsquerdo.Y,
+                largura,
+                altura,
+                obstaculoCurvo.getAngInicial(),
+                obstaculoCurvo.getAngDeslo());
 
         }
     }

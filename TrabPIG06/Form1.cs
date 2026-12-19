@@ -12,6 +12,10 @@ namespace TrabPIG06
 {
     public partial class Form1 : Form
     {
+
+        Bola bola = new Bola(20, 20, 15);
+
+
         public Form1()
         {
             InitializeComponent();
@@ -29,15 +33,8 @@ namespace TrabPIG06
 
         private void panel1_Paint(object sender, PaintEventArgs e)
         {
-            const int diametro = 15;
-            int xBola = 25;
-            int yBola = (painelCampo.ClientSize.Height - diametro) / 2;
-
-            int xBuraco = (painelCampo.ClientSize.Width - diametro - 25);
-            int yBuraco = yBola;
-
-            e.Graphics.FillEllipse(Brushes.Blue, xBola, yBola, diametro, diametro);
-            e.Graphics.FillEllipse(Brushes.Green, xBuraco, yBuraco, diametro, diametro);
+            SolidBrush sBrush = new SolidBrush(Color.Blue);
+            e.Graphics.FillEllipse(sBrush, bola.getX() - bola.getRaio(), bola.getY() - bola.getRaio(), bola.getRaio() * 2, bola.getRaio() * 2);
 
         }
     }

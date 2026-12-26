@@ -14,9 +14,11 @@ namespace TrabPIG06
     public partial class Form1 : Form
     {
 
-        Bola bola = new Bola(20, 20, 10);
-        Buraco buraco = new Buraco(200, 200, 15);
+        Bola bola = new Bola(60, 160, 10);
+        Buraco buraco;
         List<Obstaculo> obstaculos = new List<Obstaculo>();
+        private int larguraCampo;
+        private int alturaCampo;
 
         private readonly Random random = new Random();
 
@@ -27,6 +29,14 @@ namespace TrabPIG06
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            larguraCampo = painelCampo.ClientSize.Width;
+            alturaCampo = painelCampo.ClientSize.Height;
+
+            float raioBuraco = 15;
+            float centroX = larguraCampo - 50 + raioBuraco;
+            float centroY = alturaCampo - 100 + raioBuraco;
+
+            buraco = new Buraco(centroX, centroY, raioBuraco);
             GerarObstaculos(3, 5);
 
         }
@@ -39,14 +49,50 @@ namespace TrabPIG06
         private void panel1_Paint(object sender, PaintEventArgs e)
         {
 
+            if (larguraCampo <= 0 || alturaCampo <= 0 || buraco == null)
+            {
+                return;
+            }
+
+            float escalaX = (float)painelCampo.ClientSize.Width / larguraCampo;
+            float escalaY = (float)painelCampo.ClientSize.Height / alturaCampo;
+            float escala = Math.Min(escalaX, escalaY);
+
+            if (escala <= 0)
+            {
+                return;
+            }
+
+            e.Graphics.ScaleTransform(escala, escala);
+
             int comprimentoPainel = painelCampo.ClientSize.Width;
             int alturaPainel = painelCampo.ClientSize.Height;
 
             SolidBrush sBrush = new SolidBrush(Color.Gray);
             SolidBrush sBrush2 = new SolidBrush(Color.Brown);
 
-            e.Graphics.FillEllipse(sBrush, 50, 150, bola.getRaio() * 2, bola.getRaio() * 2);
-            e.Graphics.FillEllipse(sBrush2, comprimentoPainel - 50, alturaPainel - 100, buraco.getRaio() * 2, buraco.getRaio() * 2);
+            float raioBola = bola.getRaio();
+
+
+            //bola
+            e.Graphics.FillEllipse(
+                sBrush,
+                bola.getX() - raioBola,
+                bola.getY() - raioBola,
+                raioBola * 2,
+                raioBola * 2
+             );
+
+
+            //buraco
+            float raioBuraco = buraco.getRaio();
+
+            e.Graphics.FillEllipse(
+                sBrush2,
+                buraco.getX() - raioBuraco,
+                buraco.getY() - raioBuraco,
+                raioBuraco * 2,
+                raioBuraco * 2);
 
 
             foreach (var obstaculo in obstaculos)
@@ -77,17 +123,26 @@ namespace TrabPIG06
             int quantidade = random.Next(minimo, maximo + 1);
 
             float folga = 25;
-            float diametroBola = bola.getRaio() * 2;
-            float diametroBuraco = buraco.getRaio() * 2;
+            float raioBola = bola.getRaio();
+            float diametroBola = raioBola * 2;
 
-            RectangleF zonaBola = new RectangleF(50, 150, diametroBola, diametroBola);
+            RectangleF zonaBola = new RectangleF(
+                bola.getX() - raioBola,
+                bola.getY() - raioBola,
+                diametroBola,
+                diametroBola);
+
             zonaBola.Inflate(folga, folga);
 
+            float raioBuraco = buraco.getRaio();
+            float diametroBuraco = raioBuraco * 2;
+
             RectangleF zonaBuraco = new RectangleF(
-                painelCampo.ClientSize.Width - 50,
-                painelCampo.ClientSize.Height - 100,
+                buraco.getX() - raioBuraco,
+                buraco.getY() - raioBuraco,
                 diametroBuraco,
                 diametroBuraco);
+
             zonaBuraco.Inflate(folga, folga);
 
             for (int i = 0; i < quantidade; i++)
@@ -99,10 +154,10 @@ namespace TrabPIG06
             int altura = ehCurvo ? 70 : 40;
             int margem = 20;
 
-            int xMaximo = painelCampo.ClientSize.Width - largura - margem;
-            int yMaximo = painelCampo.ClientSize.Height - altura - margem;
+            int xMaximo = larguraCampo - largura - margem;
+            int yMaximo = alturaCampo - altura - margem;
 
-            if (xMaximo < margem || yMaximo < margem)
+                if (xMaximo < margem || yMaximo < margem)
             {
                 continue;
             }
@@ -178,6 +233,11 @@ namespace TrabPIG06
                     painelCampo.Invalidate();
                 }
             }
+        }
+
+        private void painelCampo_SizeChanged(object sender, EventArgs e)
+        {
+            painelCampo.Invalidate();
         }
     }
 }

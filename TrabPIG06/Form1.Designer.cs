@@ -77,6 +77,7 @@
             this.painelCampo.Name = "painelCampo";
             this.painelCampo.Size = new System.Drawing.Size(800, 426);
             this.painelCampo.TabIndex = 2;
+            this.painelCampo.SizeChanged += new System.EventHandler(this.painelCampo_SizeChanged);
             this.painelCampo.Paint += new System.Windows.Forms.PaintEventHandler(this.panel1_Paint);
             // 
             // Form1

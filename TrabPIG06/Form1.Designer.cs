@@ -32,8 +32,6 @@
             this.menu_jogo = new System.Windows.Forms.ToolStripMenuItem();
             this.novoJogoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.sairToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.parametrosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.parâmetrosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.painelCampo = new System.Windows.Forms.Panel();
             this.menu.SuspendLayout();
             this.SuspendLayout();
@@ -41,8 +39,7 @@
             // menu
             // 
             this.menu.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.menu_jogo,
-            this.parametrosToolStripMenuItem});
+            this.menu_jogo});
             this.menu.Location = new System.Drawing.Point(0, 0);
             this.menu.Name = "menu";
             this.menu.Size = new System.Drawing.Size(800, 24);
@@ -61,29 +58,16 @@
             // novoJogoToolStripMenuItem
             // 
             this.novoJogoToolStripMenuItem.Name = "novoJogoToolStripMenuItem";
-            this.novoJogoToolStripMenuItem.Size = new System.Drawing.Size(131, 22);
+            this.novoJogoToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.novoJogoToolStripMenuItem.Text = "Novo Jogo";
+            this.novoJogoToolStripMenuItem.Click += new System.EventHandler(this.novoJogoToolStripMenuItem_Click);
             // 
             // sairToolStripMenuItem
             // 
             this.sairToolStripMenuItem.Name = "sairToolStripMenuItem";
-            this.sairToolStripMenuItem.Size = new System.Drawing.Size(131, 22);
+            this.sairToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.sairToolStripMenuItem.Text = "Sair";
             this.sairToolStripMenuItem.Click += new System.EventHandler(this.sairToolStripMenuItem_Click);
-            // 
-            // parametrosToolStripMenuItem
-            // 
-            this.parametrosToolStripMenuItem.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.parâmetrosToolStripMenuItem});
-            this.parametrosToolStripMenuItem.Name = "parametrosToolStripMenuItem";
-            this.parametrosToolStripMenuItem.Size = new System.Drawing.Size(59, 20);
-            this.parametrosToolStripMenuItem.Text = "Opções";
-            // 
-            // parâmetrosToolStripMenuItem
-            // 
-            this.parâmetrosToolStripMenuItem.Name = "parâmetrosToolStripMenuItem";
-            this.parâmetrosToolStripMenuItem.Size = new System.Drawing.Size(134, 22);
-            this.parâmetrosToolStripMenuItem.Text = "Parâmetros";
             // 
             // painelCampo
             // 
@@ -119,8 +103,6 @@
         private System.Windows.Forms.ToolStripMenuItem menu_jogo;
         private System.Windows.Forms.ToolStripMenuItem novoJogoToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem sairToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem parametrosToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem parâmetrosToolStripMenuItem;
         private System.Windows.Forms.Panel painelCampo;
     }
 }

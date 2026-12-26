@@ -27,7 +27,7 @@ namespace TrabPIG06
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            GerarObstaculos();
+            GerarObstaculos(3, 5);
 
         }
 
@@ -71,10 +71,10 @@ namespace TrabPIG06
         }
 
 
-        private void GerarObstaculos()
+        private void GerarObstaculos(int minimo, int maximo)
         {
             obstaculos.Clear();
-            int quantidade = random.Next(3, 6);
+            int quantidade = random.Next(minimo, maximo + 1);
 
             float folga = 25;
             float diametroBola = bola.getRaio() * 2;
@@ -168,5 +168,16 @@ namespace TrabPIG06
             }
         }
 
+        private void novoJogoToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            using (FormNovoJogo janela = new FormNovoJogo())
+            {
+                if (janela.ShowDialog(this) == DialogResult.OK)
+                {
+                    GerarObstaculos(janela.Minimo, janela.Maximo);
+                    painelCampo.Invalidate();
+                }
+            }
+        }
     }
 }

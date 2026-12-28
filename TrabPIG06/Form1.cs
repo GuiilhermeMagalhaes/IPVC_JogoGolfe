@@ -19,12 +19,18 @@ namespace TrabPIG06
         List<Obstaculo> obstaculos = new List<Obstaculo>();
         private int larguraCampo;
         private int alturaCampo;
+        private Timer temporizador;
 
         private readonly Random random = new Random();
 
         public Form1()
         {
             InitializeComponent();
+
+            //criar e configurar o Timer
+            temporizador = new Timer();
+            temporizador.Interval = 16;
+            temporizador.Tick += Temporizador_Tick;
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -38,6 +44,10 @@ namespace TrabPIG06
 
             buraco = new Buraco(centroX, centroY, raioBuraco);
             GerarObstaculos(3, 5);
+
+            // TESTE TEMPORÁRIO DA ANIMAÇÃO
+            bola.DefinirVelocidade(3, 2);
+            temporizador.Start();
 
         }
 
@@ -237,6 +247,31 @@ namespace TrabPIG06
 
         private void painelCampo_SizeChanged(object sender, EventArgs e)
         {
+            painelCampo.Invalidate();
+        }
+
+        private void Temporizador_Tick(object sender, EventArgs e)
+        {
+            //se a bola estiver parada, não há nada para atualizar
+            if (bola.EstaParada())
+            {
+                temporizador.Stop();
+                return;
+            }
+
+            //atulizar a posição da bola
+            bola.Mover();
+
+            //aplicar atrito
+            bola.AplicarAtrito(0.99f);
+
+            //verificar se a bola já parou
+            if (bola.EstaParada())
+            {
+                temporizador.Stop();
+            }
+
+            //pedir ao painel para ser redesenhado
             painelCampo.Invalidate();
         }
     }

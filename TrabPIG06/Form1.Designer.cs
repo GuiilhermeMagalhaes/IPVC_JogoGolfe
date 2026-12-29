@@ -32,7 +32,7 @@
             this.menu_jogo = new System.Windows.Forms.ToolStripMenuItem();
             this.novoJogoToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.sairToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.painelCampo = new System.Windows.Forms.Panel();
+            this.painelCampo = new PainelDuploBuffer();
             this.menu.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -104,7 +104,7 @@
         private System.Windows.Forms.ToolStripMenuItem menu_jogo;
         private System.Windows.Forms.ToolStripMenuItem novoJogoToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem sairToolStripMenuItem;
-        private System.Windows.Forms.Panel painelCampo;
+        private PainelDuploBuffer painelCampo;
     }
 }
 

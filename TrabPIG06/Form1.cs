@@ -23,6 +23,10 @@ namespace TrabPIG06
 
         private readonly Random random = new Random();
 
+        private bool aPrepararTacada = false;
+        private PointF pontoInicialRato;
+        private PointF pontoAtualRato;
+
         public Form1()
         {
             InitializeComponent();
@@ -31,6 +35,111 @@ namespace TrabPIG06
             temporizador = new Timer();
             temporizador.Interval = 16;
             temporizador.Tick += Temporizador_Tick;
+
+            painelCampo.MouseDown += PainelCampo_MouseDown;
+            painelCampo.MouseMove += PainelCampo_MouseMove;
+            painelCampo.MouseUp += PainelCampo_MouseUp;
+        }
+
+        private void PainelCampo_MouseDown(object sender, MouseEventArgs e)
+        {
+            //so permite preparar a tacada se a bola estiver parada
+            if (e.Button != MouseButtons.Left || !bola.EstaParada())
+            {
+                return;
+            }
+
+            //converter a posição do rato para as coordenadas do campo
+            float escalaX = (float)painelCampo.ClientSize.Width / larguraCampo;
+            float escalaY = (float)painelCampo.ClientSize.Height / alturaCampo;
+            float escala = Math.Min(escalaX, escalaY);
+
+            if (escala <= 0)
+            {
+                return;
+            }
+
+            PointF posicaoRato = new PointF(e.X / escala, e.Y / escala);
+
+            //calcular a distância entre o rato e o centro da bola
+            float dx = posicaoRato.X - bola.getX();
+            float dy = posicaoRato.Y - bola.getY();
+
+            float distancia = (float)Math.Sqrt(dx * dx + dy * dy);
+
+            //só inicia a tacada se o jogador clicar na bola
+            if (distancia <= bola.getRaio() + 5)
+            {
+                aPrepararTacada = true;
+                pontoInicialRato = posicaoRato;
+                pontoAtualRato = posicaoRato;
+            }
+        }
+
+        private void PainelCampo_MouseMove(object sender, MouseEventArgs e)
+        {
+            if (!aPrepararTacada)
+            {
+                return;
+            }
+
+            float escalaX = (float)painelCampo.ClientSize.Width / larguraCampo;
+            float escalaY = (float)painelCampo.ClientSize.Height / alturaCampo;
+            float escala = Math.Min(escalaX, escalaY);
+
+            if (escala <= 0)
+            {
+                return;
+            }
+
+            pontoAtualRato = new PointF(e.X / escala, e.Y / escala);
+
+            //atualizar o painel para mostrar a linha da tacada 
+            painelCampo.Invalidate();
+        }
+
+        private void PainelCampo_MouseUp(object sender, MouseEventArgs e)
+        {
+            if (!aPrepararTacada)
+            {
+                return;
+            }
+
+            float escalaX = (float)painelCampo.ClientSize.Width / larguraCampo;
+            float escalaY = (float)painelCampo.ClientSize.Height / alturaCampo;
+            float escala = Math.Min(escalaX, escalaY);
+
+            if (escala <= 0)
+            {
+                return;
+            }
+
+            pontoAtualRato = new PointF(e.X / escala, e.Y / escala);
+
+            //calcular a velocidade a partir do arrastamento
+            float vx = (pontoInicialRato.X - pontoAtualRato.X) * 0.15f;
+            float vy = (pontoInicialRato.Y - pontoAtualRato.Y) * 0.15f;
+
+            //limitar a velocidade máxima
+            float velocidadeMaxima = 12;
+            float velocidade = (float)Math.Sqrt(vx * vx + vy * vy);
+
+            if (velocidade > velocidadeMaxima)
+            {
+                vx = vx / velocidade * velocidadeMaxima;
+                vy = vy / velocidade * velocidadeMaxima;
+            }
+
+            aPrepararTacada = false;
+
+            //só lança a bola se o arrastamento tiver dimensão suficiente
+            if (velocidade > 0.5f)
+            {
+                bola.DefinirVelocidade(vx, vy);
+                temporizador.Start();
+            }
+
+            painelCampo.Invalidate();
         }
 
         private void Form1_Load(object sender, EventArgs e)
@@ -46,10 +155,10 @@ namespace TrabPIG06
             GerarObstaculos(3, 5);
 
             // TESTE TEMPORÁRIO DA ANIMAÇÃO
-            bola.DefinirVelocidade(3, 2);
-            temporizador.Start();
+            /*bola.DefinirVelocidade(3, 2);
+            temporizador.Start();*/
 
-        }
+        }   
 
         private void sairToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -121,6 +230,21 @@ namespace TrabPIG06
                     float altura = cantoInferiorDireito.Y - cantoSuperiorEsquerdo.Y;
 
                     e.Graphics.DrawArc(pen, cantoSuperiorEsquerdo.X, cantoSuperiorEsquerdo.Y, largura, altura, obstaculo.getAngInicial(), obstaculo.getAngDeslo());
+                }
+            }
+
+            //desenhar a linha de indicação da tacada
+            if (aPrepararTacada)
+            {
+                using (Pen pen = new Pen(Color.Red, 2))
+                {
+                    e.Graphics.DrawLine(
+                        pen,
+                        bola.getX(),
+                        bola.getY(),
+                        pontoAtualRato.X,
+                        pontoAtualRato.Y
+                    );
                 }
             }
 

@@ -45,6 +45,12 @@ namespace TrabPIG06
             this.vy = vy;
         }
 
+        public void DefinirPosicao(float x, float y)
+        {
+            this.x = x;
+            this.y = y;
+        }
+
         //atulizar a posição da bola
         public void Mover()
         {

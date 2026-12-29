@@ -27,9 +27,12 @@ namespace TrabPIG06
         private PointF pontoInicialRato;
         private PointF pontoAtualRato;
 
+        private bool bolaNoBuraco = false;
+
         public Form1()
         {
             InitializeComponent();
+            painelCampo.BackColor = Color.FromArgb(57, 131, 74);
 
             //criar e configurar o Timer
             temporizador = new Timer();
@@ -44,7 +47,7 @@ namespace TrabPIG06
         private void PainelCampo_MouseDown(object sender, MouseEventArgs e)
         {
             //so permite preparar a tacada se a bola estiver parada
-            if (e.Button != MouseButtons.Left || !bola.EstaParada())
+            if (e.Button != MouseButtons.Left || !bola.EstaParada() || bolaNoBuraco)
             {
                 return;
             }
@@ -154,10 +157,6 @@ namespace TrabPIG06
             buraco = new Buraco(centroX, centroY, raioBuraco);
             GerarObstaculos(3, 5);
 
-            // TESTE TEMPORÁRIO DA ANIMAÇÃO
-            /*bola.DefinirVelocidade(3, 2);
-            temporizador.Start();*/
-
         }   
 
         private void sairToolStripMenuItem_Click(object sender, EventArgs e)
@@ -187,21 +186,10 @@ namespace TrabPIG06
             int comprimentoPainel = painelCampo.ClientSize.Width;
             int alturaPainel = painelCampo.ClientSize.Height;
 
-            SolidBrush sBrush = new SolidBrush(Color.Gray);
-            SolidBrush sBrush2 = new SolidBrush(Color.Brown);
+            SolidBrush sBrush = new SolidBrush(Color.White);
+            SolidBrush sBrush2 = new SolidBrush(Color.Black);
 
             float raioBola = bola.getRaio();
-
-
-            //bola
-            e.Graphics.FillEllipse(
-                sBrush,
-                bola.getX() - raioBola,
-                bola.getY() - raioBola,
-                raioBola * 2,
-                raioBola * 2
-             );
-
 
             //buraco
             float raioBuraco = buraco.getRaio();
@@ -211,12 +199,24 @@ namespace TrabPIG06
                 buraco.getX() - raioBuraco,
                 buraco.getY() - raioBuraco,
                 raioBuraco * 2,
-                raioBuraco * 2);
+                raioBuraco * 2
+            );
 
+            // Bola
+            if (!bolaNoBuraco)
+            {
+                e.Graphics.FillEllipse(
+                    sBrush,
+                    bola.getX() - raioBola,
+                    bola.getY() - raioBola,
+                    raioBola * 2,
+                    raioBola * 2
+                );
+            }
 
             foreach (var obstaculo in obstaculos)
             {
-                Pen pen = new Pen(Color.Brown, obstaculo.getESP());
+                Pen pen = new Pen(Color.FromArgb(178, 58, 72), obstaculo.getESP());
                 if (obstaculo.getEHCurvo() == false)
                 {
                     e.Graphics.DrawLine(pen, obstaculo.getPInicial(), obstaculo.getPFinal());
@@ -386,17 +386,282 @@ namespace TrabPIG06
             //atulizar a posição da bola
             bola.Mover();
 
-            //aplicar atrito
+            VerificarColisoesLaterais();
+
+            //verificar colisoes com os obstaculos
+            VerificarColisoes();
+
+
+            //verificar se a bola caiu no buraco
+            float dx = bola.getX() - buraco.getX();
+            float dy = bola.getY() - buraco.getY();
+
+
+            float distancia = (float)Math.Sqrt(dx * dx + dy * dy);
+
+            float limiteBuraco = buraco.getRaio() - bola.getRaio() / 2f;
+
+            if (distancia <= limiteBuraco)
+            {
+                bolaNoBuraco = true;
+                temporizador.Stop();
+                painelCampo.Invalidate();
+                return;
+            }
+
             bola.AplicarAtrito(0.99f);
 
-            //verificar se a bola já parou
             if (bola.EstaParada())
             {
                 temporizador.Stop();
             }
 
-            //pedir ao painel para ser redesenhado
             painelCampo.Invalidate();
+        }
+
+        private void VerificarColisoesLaterais()
+        {
+            float raio = bola.getRaio();
+
+            float x = bola.getX();
+            float y = bola.getY();
+
+            float vx = bola.getVX();
+            float vy = bola.getVY();
+
+            //colisao lateral esquerda
+            if (x < raio)
+            {
+                x = raio;
+                if (vx < 0)
+                {
+                    vx = -vx;
+                }
+            }
+
+            //colisao lateral direita
+            if (x > larguraCampo - raio)
+            {
+                x = larguraCampo - raio;
+                if (vx > 0)
+                {
+                    vx = -vx;
+                }
+            }
+
+            //colisao lateral superior
+            if (y < raio)
+            {
+                y = raio;
+                if (vy < 0)
+                {
+                    vy = -vy;
+                }
+            }
+
+            //colisao lateral inferior
+            if (y > alturaCampo - raio)
+            {
+                y = alturaCampo - raio;
+                if (vy > 0)
+                {
+                    vy = -vy;
+                }
+            }
+
+            //atualizar a posição e velocidade da bola
+            bola.DefinirPosicao(x, y);
+            bola.DefinirVelocidade(vx, vy);
+        }
+
+        private void VerificarColisoes()
+        {
+            foreach (Obstaculo obstaculo in obstaculos)
+            {
+                //para já só veriicamos obstaculos retos
+                if (obstaculo.getEHCurvo())
+                {
+                    VerificarColisaoCurva(obstaculo);
+                    continue;
+                }
+
+                PointF inicio = obstaculo.getPInicial();
+                PointF fim = obstaculo.getPFinal();
+
+                //vetor que representa o segmento de reta
+                float dx = fim.X - inicio.X;
+                float dy = fim.Y - inicio.Y;
+
+                //calcular o ponto mais próximo da bola no segmento
+                float comprimentoQuadrado = dx * dx + dy * dy;
+
+                if(comprimentoQuadrado == 0)
+                {
+                    continue;
+                }
+
+                float t = ((bola.getX() - inicio.X) * dx +
+                    (bola.getY() - inicio.Y) * dy) / comprimentoQuadrado;
+
+                //garantir que o ponto pertence ao segmento
+                t = Math.Max(0, Math.Min(1, t));
+
+                float pontoX = inicio.X + t * dx;
+                float pontoY = inicio.Y + t * dy;
+
+                //distancia entre centro da bola e o segmento
+                float distanciaX = bola.getX() - pontoX;
+                float distanciaY = bola.getY() - pontoY;
+
+                float distancia = (float)Math.Sqrt(distanciaX * distanciaX + distanciaY * distanciaY);
+
+                float distanciaMinima = bola.getRaio() + obstaculo.getESP() / 2f;
+
+                //verificar se existe colisão
+                if (distancia < distanciaMinima)
+                {
+                    float normalX;
+                    float normalY;
+
+                    if (distancia > 0.001f)
+                    {
+                        normalX = distanciaX / distancia;
+                        normalY = distanciaY / distancia;
+                    }
+                    else
+                    {
+                        //caso a bola esteja exatamente sobre o obstáculo
+                        float comprimento = (float)Math.Sqrt(comprimentoQuadrado);
+
+                        normalX = -dy / comprimento;
+                        normalY = dx / comprimento;
+                    }
+
+                    //calcular a reflexao da velocidade
+                    float produtoEscalar = bola.getVX() * normalX + bola.getVY() * normalY;
+
+                    if(produtoEscalar < 0)
+                    {
+                        float novaVX = bola.getVX() - 2 * produtoEscalar * normalX;
+                        float novaVY = bola.getVY() - 2 * produtoEscalar * normalY;
+
+                        bola.DefinirVelocidade(novaVX, novaVY);
+                    }
+
+                    //afastar ligeiramente a bola do obstaculo 
+                    float margem = 0.5f;
+
+                    float novaX = pontoX + normalX * (distanciaMinima + margem);
+                    float novaY = pontoY + normalY * (distanciaMinima + margem);
+
+                    bola.DefinirPosicao(novaX, novaY);
+                }
+            }
+        }
+    
+        private void VerificarColisaoCurva(Obstaculo obstaculo)
+        {
+            PointF inicio = obstaculo.getPInicial();
+            PointF fim = obstaculo.getPFinal();
+
+            //calcular o centro e o raio do arco
+            float centroX = (inicio.X + fim.X) / 2f;
+            float centroY = (inicio.Y + fim.Y) / 2f;
+
+            float raio = (fim.X - inicio.X) / 2f;
+
+            //vetor entre o centro do arco e a bola
+            float dx = bola.getX() - centroX;
+            float dy = bola.getY() - centroY;
+
+            float distancia = (float)Math.Sqrt(dx * dx + dy * dy);
+
+            if (distancia < 0.001f)
+            {
+                return;
+            }
+
+            //calcular o ângulo da posição da bola
+            float angulo = (float)(Math.Atan2(dy, dx) * 180 / Math.PI);
+
+            if (angulo < 0)
+            {
+                angulo += 360;
+            }
+
+            float anguloInicial = obstaculo.getAngInicial();
+            float anguloFinal = anguloInicial + obstaculo.getAngDeslo();
+
+            //confimar se a bola está na zona angular do arco
+            if (angulo < anguloInicial || angulo > anguloFinal)
+            {
+                return;
+            }
+
+            //distância mínima para existir colisão
+            float distanciaColisao = bola.getRaio() + obstaculo.getESP() / 2f;
+
+            //normal da colisão
+            float normalX = dx / distancia;
+            float normalY = dy / distancia;
+
+            float produtoEscalar = bola.getVX() * normalX + bola.getVY() * normalY;
+
+            //colisão pelo exterior
+            if (distancia >= raio && distancia <= raio + distanciaColisao)
+            {
+                if (produtoEscalar < 0)
+                {
+                    float novaVX = bola.getVX() - 2 * produtoEscalar * normalX;
+                    float novaVY = bola.getVY() - 2 * produtoEscalar * normalY;
+                    bola.DefinirVelocidade(novaVX, novaVY);
+                }
+
+                //reposicionar a bola para o exterior do arco
+                float novaDistancia = raio + distanciaColisao + 0.5f;
+
+                bola.DefinirPosicao(
+                    centroX + normalX * novaDistancia,
+                    centroY + normalY * novaDistancia
+                );
+            }
+            //colisao pelo interior
+            else if (distancia < raio && distancia >= raio - distanciaColisao)
+            {
+                //calcular a componente tangencial da velocidade
+                float componenteTangencial = bola.getVX() * -normalY + bola.getVY() * normalX;
+                
+                float velocidade = (float)Math.Sqrt(bola.getVX() * bola.getVX() + bola.getVY() * bola.getVY());
+                float sentido;
+
+                if (Math.Abs(componenteTangencial) > 0.1f)
+                {
+                    sentido = Math.Sign(componenteTangencial);
+                }
+                else
+                {
+                    sentido = Math.Sign(obstaculo.getAngDeslo());
+
+                    if (sentido == 0)
+                    {
+                        sentido = 1;
+                    }
+                }
+
+                //transformar a velocidade para a direção tangencial
+                float novaVX = -normalY * velocidade * sentido;
+                float novaVY = normalX * velocidade * sentido;
+
+                bola.DefinirVelocidade(novaVX, novaVY);
+
+                // Manter a bola junto à parede pelo interior
+                float novaDistancia = raio - distanciaColisao - 0.5f;
+
+                bola.DefinirPosicao(
+                    centroX + normalX * novaDistancia,
+                    centroY + normalY * novaDistancia
+                );
+            }
         }
     }
 }

@@ -29,6 +29,12 @@ namespace TrabPIG06
 
         private bool bolaNoBuraco = false;
 
+        private int numeroTacadas = 0;
+
+        //guardar um minimo e máximo de jogagadas para ao reinicar ter um numero de obstáculos já definidos
+        private int minimoObstaculos = 3;
+        private int maximoObstaculos = 5;
+
         public Form1()
         {
             InitializeComponent();
@@ -140,6 +146,7 @@ namespace TrabPIG06
             {
                 bola.DefinirVelocidade(vx, vy);
                 temporizador.Start();
+                numeroTacadas++;
             }
 
             painelCampo.Invalidate();
@@ -284,8 +291,8 @@ namespace TrabPIG06
 
                 bool ehCurvo = random.Next(2) == 1;
 
-            int largura = ehCurvo ? 70 : 0;
-            int altura = ehCurvo ? 70 : 40;
+            int largura = ehCurvo ? 90 : 0;
+            int altura = ehCurvo ? 90 : 55;
             int margem = 20;
 
             int xMaximo = larguraCampo - largura - margem;
@@ -363,8 +370,10 @@ namespace TrabPIG06
             {
                 if (janela.ShowDialog(this) == DialogResult.OK)
                 {
-                    GerarObstaculos(janela.Minimo, janela.Maximo);
-                    painelCampo.Invalidate();
+                    //reiniciar o jogo ao clicar no ok
+                    minimoObstaculos = janela.Minimo;
+                    maximoObstaculos = janela.Maximo;
+                    ReiniciarJogo();
                 }
             }
         }
@@ -406,6 +415,8 @@ namespace TrabPIG06
                 bolaNoBuraco = true;
                 temporizador.Stop();
                 painelCampo.Invalidate();
+                MessageBox.Show(this, $"Acertaste no buraco!\nTacadas: {numeroTacadas}", "Fim de jogo");
+                ReiniciarJogo();
                 return;
             }
 
@@ -662,6 +673,19 @@ namespace TrabPIG06
                     centroY + normalY * novaDistancia
                 );
             }
+        }
+        private void ReiniciarJogo()
+        {
+            temporizador.Stop();
+            aPrepararTacada = false;
+            bolaNoBuraco = false;
+            numeroTacadas = 0;
+
+            bola.DefinirPosicao(60, 160);
+            bola.DefinirVelocidade(0, 0);
+
+            GerarObstaculos(minimoObstaculos, maximoObstaculos);
+            painelCampo.Invalidate();
         }
     }
 }

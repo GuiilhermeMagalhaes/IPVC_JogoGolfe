@@ -238,7 +238,7 @@ namespace TrabPIG06
 
             foreach (var obstaculo in obstaculos)
             {
-                Pen pen = new Pen(Color.FromArgb(178, 58, 72), obstaculo.getESP());
+                Pen pen = new Pen(Color.FromArgb(255, 69, 69), obstaculo.getESP());
                 if (obstaculo.getEHCurvo() == false)
                 {
                     e.Graphics.DrawLine(pen, obstaculo.getPInicial(), obstaculo.getPFinal());

@@ -30,6 +30,7 @@ namespace TrabPIG06
         private bool bolaNoBuraco = false;
 
         private int numeroTacadas = 0;
+        private ToolStripLabel etiquetaTacadas;
 
         //guardar um minimo e máximo de jogagadas para ao reinicar ter um numero de obstáculos já definidos
         private int minimoObstaculos = 3;
@@ -38,6 +39,17 @@ namespace TrabPIG06
         public Form1()
         {
             InitializeComponent();
+            // Criar o contador de tacadas na barra de menus
+            MenuStrip menu = this.Controls.OfType<MenuStrip>().FirstOrDefault();
+
+            if (menu != null)
+            {
+                etiquetaTacadas = new ToolStripLabel("Tacadas: 0");
+                etiquetaTacadas.Alignment = ToolStripItemAlignment.Right;
+
+                menu.Items.Add(etiquetaTacadas);
+            }
+
             painelCampo.BackColor = Color.FromArgb(57, 131, 74);
 
             //criar e configurar o Timer
@@ -145,8 +157,11 @@ namespace TrabPIG06
             if (velocidade > 0.5f)
             {
                 bola.DefinirVelocidade(vx, vy);
-                temporizador.Start();
+
                 numeroTacadas++;
+                AtualizarContadorTacadas();
+
+                temporizador.Start();
             }
 
             painelCampo.Invalidate();
@@ -243,6 +258,10 @@ namespace TrabPIG06
             //desenhar a linha de indicação da tacada
             if (aPrepararTacada)
             {
+                float bolaX = bola.getX();
+                float bolaY = bola.getY();
+
+                //linha vermelha - direção em que o rato está a ser puxado
                 using (Pen pen = new Pen(Color.Red, 2))
                 {
                     e.Graphics.DrawLine(
@@ -253,10 +272,63 @@ namespace TrabPIG06
                         pontoAtualRato.Y
                     );
                 }
+
+                //calcular a direção oposta à linha, que será a direção do lançamento
+                float dx = bolaX - pontoAtualRato.X;
+                float dy = bolaY - pontoAtualRato.Y;
+
+                float comprimento = (float)Math.Sqrt(dx * dx + dy * dy);
+
+                if (comprimento > 0.1f)
+                {
+                    dx /= comprimento;
+                    dy /= comprimento;
+
+                    //definir o comprimento da seta
+                    float comprimentoSeta = 40f;
+
+                    float pontaX = bolaX + dx * comprimentoSeta;
+                    float pontaY = bolaY + dy * comprimentoSeta;
+
+                    // Desenhar a linha da seta
+                    using (Pen penSeta = new Pen(Color.White, 3))
+                    {
+                        e.Graphics.DrawLine(
+                            penSeta,
+                            bolaX,
+                            bolaY,
+                            pontaX,
+                            pontaY
+                        );
+                    }
+
+                    // Calcular os pontos da ponta triangular da seta
+                    float larguraSeta = 8f;
+
+                    PointF ponta = new PointF(pontaX, pontaY);
+
+                    PointF base1 = new PointF(
+                        pontaX - dx * 12 - dy * larguraSeta,
+                        pontaY - dy * 12 + dx * larguraSeta
+                    );
+
+                    PointF base2 = new PointF(
+                        pontaX - dx * 12 + dy * larguraSeta,
+                        pontaY - dy * 12 - dx * larguraSeta
+                    );
+
+                    // Desenhar a ponta da seta
+                    using (SolidBrush pincelSeta = new SolidBrush(Color.White))
+                    {
+                        e.Graphics.FillPolygon(
+                            pincelSeta,
+                            new PointF[] { ponta, base1, base2 }
+                        );
+                    }
+                }
             }
 
         }
-
 
         private void GerarObstaculos(int minimo, int maximo)
         {
@@ -420,7 +492,7 @@ namespace TrabPIG06
                 return;
             }
 
-            bola.AplicarAtrito(0.99f);
+            bola.AplicarAtrito(0.98f);
 
             if (bola.EstaParada())
             {
@@ -674,12 +746,22 @@ namespace TrabPIG06
                 );
             }
         }
+
+        private void AtualizarContadorTacadas()
+        {
+            if (etiquetaTacadas != null)
+            {
+                etiquetaTacadas.Text = "Tacadas: " + numeroTacadas;
+            }
+        }
+
         private void ReiniciarJogo()
         {
             temporizador.Stop();
             aPrepararTacada = false;
             bolaNoBuraco = false;
             numeroTacadas = 0;
+            AtualizarContadorTacadas();
 
             bola.DefinirPosicao(60, 160);
             bola.DefinirVelocidade(0, 0);

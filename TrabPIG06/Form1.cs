@@ -45,7 +45,7 @@ namespace TrabPIG06
             if (menu != null)
             {
                 etiquetaTacadas = new ToolStripLabel("Tacadas: 0");
-                etiquetaTacadas.Alignment = ToolStripItemAlignment.Right;
+                etiquetaTacadas.Alignment = ToolStripItemAlignment.Left;
 
                 menu.Items.Add(etiquetaTacadas);
             }
